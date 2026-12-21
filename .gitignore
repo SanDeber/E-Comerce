@@ -1,0 +1,16 @@
+# Secretos: nunca se suben
+.env
+
+# Java / Maven
+target/
+
+# Next.js
+node_modules/
+.next/
+
+# Editores y sistema
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

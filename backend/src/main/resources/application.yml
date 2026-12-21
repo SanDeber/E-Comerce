@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: ecomerce-backend
+  config:
+    # Lee los valores del archivo .env de esta carpeta, si existe.
+    import: "optional:file:.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PUERTO:5432}/${DB_NOMBRE:ecomerce}
+    username: ${DB_USUARIO:ecomerce}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Crea y actualiza las tablas a partir de los modelos. Solo para desarrollo.
+      ddl-auto: ${DB_DDL_AUTO:update}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PUERTO:6379}
+      repositories:
+        enabled: false
+
+app:
+  seguridad:
+    jwt-secreto: ${JWT_SECRETO}
+    # Direcciones de la web que pueden llamar a la API, separadas por comas.
+    origenes-permitidos: ${ORIGENES_PERMITIDOS:http://localhost:3000}
