@@ -15,3 +15,6 @@ app:
   seguridad:
     jwt-secreto: clave-solo-para-pruebas-automaticas-1234567890
     origenes-permitidos: http://localhost:3000
+  imagenes:
+    carpeta: target/imagenes-de-prueba
+    url-publica: http://localhost:8080/imagenes
