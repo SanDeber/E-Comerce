@@ -41,6 +41,10 @@ public class Producto extends EntidadBase {
     @Column(nullable = false, length = 20)
     private Sexo sexo;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "categoria_id", nullable = false)
+    private Categoria categoria;
+
     /** Solo para productos sin talles. Si tiene talles es null y el stock está en cada uno. */
     private Integer stock;
 
@@ -131,6 +135,14 @@ public class Producto extends EntidadBase {
 
     public void setSexo(Sexo sexo) {
         this.sexo = sexo;
+    }
+
+    public Categoria getCategoria() {
+        return categoria;
+    }
+
+    public void setCategoria(Categoria categoria) {
+        this.categoria = categoria;
     }
 
     public void setStock(Integer stock) {

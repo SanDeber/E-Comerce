@@ -38,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 class ProductoTest {
 
     private static final String RUTA = "/api/admin/productos";
+    private static final String CATEGORIAS = "/api/admin/categorias";
     private static final byte[] PNG =
             "\u0089PNG\r\n\u001A\ncontenido".getBytes(StandardCharsets.ISO_8859_1);
 
@@ -47,6 +48,7 @@ class ProductoTest {
     @Autowired EntityManager em;
 
     private String imagen;
+    private long categoria;
 
     @BeforeEach
     void subirImagen() throws Exception {
@@ -54,6 +56,34 @@ class ProductoTest {
                 subir(PNG).andExpect(status().isCreated())
                         .andReturn().getResponse().getContentAsString();
         imagen = JsonPath.read(json, "$.datos.referencia");
+        categoria = crearCategoria("Remeras");
+    }
+
+    @Test
+    void administraCategorias() throws Exception {
+        admin(post(CATEGORIAS), "{\"nombre\":\" remeras \"}").andExpect(status().isConflict());
+        admin(post(CATEGORIAS), "{\"nombre\":\" \"}").andExpect(status().isBadRequest());
+        long gorras = crearCategoria("Gorras");
+        admin(put(CATEGORIAS + "/" + gorras), "{\"nombre\":\"Remeras\"}")
+                .andExpect(status().isConflict());
+        admin(put(CATEGORIAS + "/" + gorras), "{\"nombre\":\"GORRAS\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.datos.nombre").value("GORRAS"));
+        admin(get(CATEGORIAS), null).andExpect(jsonPath("$.datos.totalElementos").value(2));
+
+        // No se puede eliminar mientras tenga productos.
+        long id = crear("Negro", "\"stock\":1");
+        admin(delete(CATEGORIAS + "/" + categoria), null).andExpect(status().isConflict());
+        long remeras = categoria;
+        categoria = gorras;
+        admin(put(RUTA + "/" + id), producto("Negro", "\"stock\":1")).andExpect(status().isOk());
+        leer(id).andExpect(jsonPath("$.datos.categoria.nombre").value("GORRAS"));
+        admin(delete(CATEGORIAS + "/" + remeras), null).andExpect(status().isOk());
+
+        // Una eliminada no se puede usar, pero su nombre queda libre.
+        categoria = remeras;
+        admin(post(RUTA), producto("Rojo", "\"stock\":1")).andExpect(status().isNotFound());
+        crearCategoria("Remeras");
     }
 
     @Test
@@ -65,6 +95,7 @@ class ProductoTest {
                 .andExpect(jsonPath("$.datos.precio").value(15000.5))
                 .andExpect(jsonPath("$.datos.sexo").value("UNISEX"))
                 .andExpect(jsonPath("$.datos.descripcion").value("Lisa"))
+                .andExpect(jsonPath("$.datos.categoria.nombre").value("Remeras"))
                 .andExpect(jsonPath("$.datos.talles[0].talle").value("M"))
                 .andExpect(jsonPath("$.datos.talles[0].stock").value(3))
                 .andExpect(jsonPath("$.datos.stock").value(3))
@@ -78,8 +109,8 @@ class ProductoTest {
     void rechazaProductosIncompletosOContradictorios() throws Exception {
         admin(post(RUTA), "{}")
                 .andExpect(status().isBadRequest())
-                // nombre, precio, color, sexo e imágenes
-                .andExpect(jsonPath("$.errores", hasSize(5)));
+                // nombre, precio, color, sexo, categoría e imágenes
+                .andExpect(jsonPath("$.errores", hasSize(6)));
         esInvalido("\"stockMinimo\":1");
         esInvalido("\"stock\":-1");
         esInvalido("\"stock\":1,\"talles\":[{\"talle\":\"M\",\"stock\":1}]");
@@ -104,6 +135,7 @@ class ProductoTest {
 
         admin(put(RUTA + "/" + id),
                         "{\"nombre\":\"Camisa\",\"precio\":20,\"color\":\"Azul\",\"sexo\":\"MUJER\","
+                                + "\"categoriaId\":" + categoria + ","
                                 + "\"imagenes\":[\"" + otra + "\",\"" + imagen + "\"],"
                                 + "\"talles\":[{\"talle\":\"M\",\"stock\":9},{\"talle\":\"XL\",\"stock\":4}]}")
                 .andExpect(status().isOk());
@@ -209,7 +241,7 @@ class ProductoTest {
         mvc.perform(get(RUTA)).andExpect(status().isUnauthorized());
         for (AbstractMockHttpServletRequestBuilder<?> peticion :
                 new AbstractMockHttpServletRequestBuilder<?>[] {
-                    get(RUTA), get(RUTA + "/1"), post(RUTA + "/1/eliminacion"),
+                    get(CATEGORIAS), get(RUTA), get(RUTA + "/1"), post(RUTA + "/1/eliminacion"),
                     delete(RUTA + "/1?codigo=x"),
                     multipart("/api/imagenes").file(new MockMultipartFile("archivo", PNG)),
                     post(RUTA).contentType(MediaType.APPLICATION_JSON)
@@ -226,13 +258,21 @@ class ProductoTest {
 
     private String producto(String color, String extra) {
         return ("{\"nombre\":\"Remera\",\"precio\":15000.50,\"color\":\"%s\",\"sexo\":\"UNISEX\","
-                        + "\"imagenes\":[\"%s\"],%s}")
-                .formatted(color, imagen, extra);
+                        + "\"categoriaId\":%d,\"imagenes\":[\"%s\"],%s}")
+                .formatted(color, categoria, imagen, extra);
     }
 
     private long crear(String color, String extra) throws Exception {
         String json =
                 admin(post(RUTA), producto(color, extra))
+                        .andExpect(status().isCreated())
+                        .andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(json, "$.datos.id")).longValue();
+    }
+
+    private long crearCategoria(String nombre) throws Exception {
+        String json =
+                admin(post(CATEGORIAS), "{\"nombre\":\"" + nombre + "\"}")
                         .andExpect(status().isCreated())
                         .andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(json, "$.datos.id")).longValue();

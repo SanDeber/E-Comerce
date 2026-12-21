@@ -1,12 +1,15 @@
 package com.ecomerce.servicios.implementaciones.dominio;
 
+import com.ecomerce.configuracion.errores.personalizados.RecursoNoEncontradoException;
 import com.ecomerce.configuracion.errores.personalizados.SolicitudInvalidaException;
 import com.ecomerce.dtos.request.ProductoRequest;
 import com.ecomerce.dtos.response.ConfirmacionResponse;
 import com.ecomerce.dtos.response.ProductoResponse;
 import com.ecomerce.mappers.ProductoMapper;
+import com.ecomerce.modelos.Categoria;
 import com.ecomerce.modelos.GrupoVariantes;
 import com.ecomerce.modelos.Producto;
+import com.ecomerce.repositorios.CategoriaRepositorio;
 import com.ecomerce.repositorios.GrupoVariantesRepositorio;
 import com.ecomerce.repositorios.ProductoRepositorio;
 import com.ecomerce.servicios.interfaces.dominio.IProductoServicio;
@@ -23,6 +26,7 @@ public class ProductoServicio
         extends ServicioDominioBase<ProductoRequest, Producto, ProductoResponse>
         implements IProductoServicio {
 
+    private final CategoriaRepositorio categorias;
     private final GrupoVariantesRepositorio grupos;
     private final IImagenServicio imagenes;
     private final IConfirmacionServicio confirmaciones;
@@ -30,10 +34,12 @@ public class ProductoServicio
     public ProductoServicio(
             ProductoRepositorio repositorio,
             ProductoMapper mapper,
+            CategoriaRepositorio categorias,
             GrupoVariantesRepositorio grupos,
             IImagenServicio imagenes,
             IConfirmacionServicio confirmaciones) {
         super(repositorio, mapper, "Producto");
+        this.categorias = categorias;
         this.grupos = grupos;
         this.imagenes = imagenes;
         this.confirmaciones = confirmaciones;
@@ -42,7 +48,9 @@ public class ProductoServicio
     @Override
     public ProductoResponse crear(ProductoRequest request) {
         validar(request);
-        Producto producto = repositorio.save(mapper.aEntidad(request));
+        Producto producto = mapper.aEntidad(request);
+        producto.setCategoria(buscarCategoria(request));
+        repositorio.save(producto);
         return guardarConVariantes(producto, request.variantes());
     }
 
@@ -51,6 +59,7 @@ public class ProductoServicio
         Producto producto = buscarEntidad(id);
         validar(request);
         mapper.actualizarEntidad(request, producto);
+        producto.setCategoria(buscarCategoria(request));
         return guardarConVariantes(producto, request.variantes());
     }
 
@@ -103,6 +112,13 @@ public class ProductoServicio
         if (!request.imagenes().stream().allMatch(imagenes::existe)) {
             throw new SolicitudInvalidaException("Hay imágenes que no fueron subidas");
         }
+    }
+
+    private Categoria buscarCategoria(ProductoRequest request) {
+        Long id = request.categoriaId();
+        return categorias
+                .findByIdAndEliminadoFalse(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Categoría", id));
     }
 
     private ProductoResponse guardarConVariantes(Producto producto, List<Long> variantes) {

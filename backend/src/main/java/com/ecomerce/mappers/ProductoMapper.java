@@ -14,14 +14,19 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Component;
 
-/** Las variantes no se copian acá porque hay que buscarlas en la base: lo hace el servicio. */
+/**
+ * La categoría y las variantes no se copian acá porque hay que buscarlas en la base: lo hace el
+ * servicio.
+ */
 @Component
 public class ProductoMapper implements MapperBase<ProductoRequest, Producto, ProductoResponse> {
 
     private final IImagenServicio imagenes;
+    private final CategoriaMapper categorias;
 
-    public ProductoMapper(IImagenServicio imagenes) {
+    public ProductoMapper(IImagenServicio imagenes, CategoriaMapper categorias) {
         this.imagenes = imagenes;
+        this.categorias = categorias;
     }
 
     @Override
@@ -58,6 +63,7 @@ public class ProductoMapper implements MapperBase<ProductoRequest, Producto, Pro
                 producto.getPrecio(),
                 producto.getColor(),
                 producto.getSexo(),
+                categorias.aResponse(producto.getCategoria()),
                 producto.getImagenes().stream()
                         .map(ref -> new ImagenResponse(ref, imagenes.url(ref)))
                         .toList(),

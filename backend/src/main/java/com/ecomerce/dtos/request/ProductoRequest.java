@@ -38,6 +38,7 @@ public record ProductoRequest(
                 @Size(max = 50, message = "El color es demasiado largo")
                 String color,
         @NotNull(message = "El sexo es obligatorio") Sexo sexo,
+        @NotNull(message = "La categoría es obligatoria") Long categoriaId,
         @NotEmpty(message = "Tiene que tener al menos una imagen")
                 @Size(max = 20, message = "Puede tener hasta 20 imágenes")
                 @UniqueElements(message = "Hay imágenes repetidas")

@@ -51,6 +51,7 @@ recorre todas las capas. Sirve de guía para agregar una real.
 | `GET /api/admin/productos` y `/{id}` | Lista y muestra productos | Admin |
 | `POST /api/admin/productos` | Crea un producto | Admin |
 | `PUT /api/admin/productos/{id}` | Modifica un producto. Reemplaza todos sus datos | Admin |
+| `GET`, `POST`, `PUT` y `DELETE` en `/api/admin/categorias` | Administra las categorías. No deja eliminar una con productos | Admin |
 | `POST /api/admin/productos/{id}/eliminacion` | Primera confirmación: devuelve un código que dura 5 minutos | Admin |
 | `DELETE /api/admin/productos/{id}?codigo=...` | Segunda confirmación: elimina (borrado lógico) | Admin |
 
@@ -65,6 +66,7 @@ Ejemplo de producto:
   "precio": 15000.50,
   "color": "Negro",
   "sexo": "UNISEX",
+  "categoriaId": 1,
   "imagenes": ["referencia-que-devolvió-la-subida.png"],
   "talles": [{ "talle": "M", "stock": 3 }, { "talle": "L", "stock": 0 }],
   "stockMinimo": 2,
@@ -73,6 +75,7 @@ Ejemplo de producto:
 ```
 
 - `sexo`: `HOMBRE`, `MUJER` o `UNISEX`.
+- `categoriaId`: obligatorio. La categoría se crea antes.
 - Sin talles (una gorra, por ejemplo) se manda `stock` en lugar de `talles`.
 - Cada color es un producto. `variantes` lleva los ids de los otros colores; al crear alcanza
   con uno solo para entrar al grupo entero.

@@ -13,6 +13,7 @@ public record ProductoResponse(
         BigDecimal precio,
         String color,
         Sexo sexo,
+        CategoriaResponse categoria,
         List<ImagenResponse> imagenes,
         List<TalleResponse> talles,
         int stock,
