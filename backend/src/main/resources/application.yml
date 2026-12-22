@@ -10,6 +10,9 @@ spring:
     password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
+    properties:
+      # Trae talles, imágenes y variantes de a tandas y no con una consulta por producto.
+      hibernate.default_batch_fetch_size: 50
     hibernate:
       # Crea y actualiza las tablas a partir de los modelos. Solo para desarrollo.
       ddl-auto: ${DB_DDL_AUTO:update}
@@ -19,9 +22,26 @@ spring:
       port: ${REDIS_PUERTO:6379}
       repositories:
         enabled: false
+  servlet:
+    multipart:
+      # Tamaño máximo de cada imagen.
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  tomcat:
+    # Permite responder con un error claro cuando la imagen se pasa del máximo.
+    max-swallow-size: 20MB
 
 app:
   seguridad:
     jwt-secreto: ${JWT_SECRETO}
     # Direcciones de la web que pueden llamar a la API, separadas por comas.
     origenes-permitidos: ${ORIGENES_PERMITIDOS:http://localhost:3000}
+  admin:
+    # Cuenta de administrador que se crea al iniciar, si todavía no existe.
+    email: ${ADMIN_EMAIL:}
+    contrasenia: ${ADMIN_PASSWORD:}
+  imagenes:
+    carpeta: ${IMAGENES_CARPETA:imagenes}
+    url-publica: ${IMAGENES_URL:http://localhost:8080/imagenes}

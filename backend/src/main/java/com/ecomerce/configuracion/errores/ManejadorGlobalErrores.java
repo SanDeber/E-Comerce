@@ -83,6 +83,7 @@ public class ManejadorGlobalErrores extends ResponseEntityExceptionHandler {
                 switch (estado.value()) {
                     case 404 -> "La ruta no existe";
                     case 405 -> "Método no permitido para esta ruta";
+                    case 413 -> "El archivo es demasiado grande";
                     case 415 -> "El formato enviado no es compatible";
                     default ->
                             estado.is4xxClientError()
