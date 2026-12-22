@@ -3,6 +3,7 @@
 Sistema de tienda online con tres versiones (TOP, MID y LOW) sobre un único código.
 
 - `backend/`: Java 21, Spring Boot 4, PostgreSQL y Redis.
+- `web/`: Next.js 16, TypeScript y Tailwind.
 
 ## Levantar el backend
 
@@ -14,6 +15,29 @@ Hace falta Java 21 y Docker. Desde la carpeta `backend`:
 3. Iniciar: `./mvnw spring-boot:run` (en Windows, `.\mvnw.cmd spring-boot:run`). Queda en http://localhost:8080
 
 Pruebas: `./mvnw test`. No necesitan Docker.
+
+## Levantar la web
+
+Hace falta Node 20.9 o más nuevo. Desde la carpeta `web`:
+
+1. Copiar `.env.example` como `.env.local`.
+2. `npm install`
+3. `npm run dev`. Queda en http://localhost:3000
+
+El registro y el ingreso necesitan el backend prendido. El resto funciona solo, con productos de
+muestra, hasta que el backend tenga el catálogo público.
+
+| Carpeta de `web/src` | Qué va |
+|---|---|
+| `app` | Las páginas. Cada carpeta es una dirección |
+| `componentes` | Partes que se reutilizan entre páginas |
+| `configuracion/tienda.ts` | Nombre, contacto y qué incluye cada versión (TOP, MID, LOW) |
+| `servicios` | De dónde salen los datos: catálogo (hoy de muestra) y sesión (backend) |
+| `datos` | Productos y preguntas de muestra |
+| `tipos` | Formatos de las respuestas del backend |
+
+La versión se elige con `NEXT_PUBLIC_VERSION`. Las imágenes de `web/public/muestra` son
+ilustraciones propias, hechas para la demo.
 
 ## Carpetas del backend
 

@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@import "@fontsource-variable/jost";
+
+@theme {
+  --font-sans: "Jost Variable", "Century Gothic", sans-serif;
+  --color-tinta: #1a1a1a;
+  --color-gris: #6b6b6b;
+  --color-linea: #dfddd8;
+  --color-papel: #f4f3f0;
+  --color-crema: #f6f0e6;
+  --color-cobre: #8a5a34;
+  --color-error: #a3262a;
+}
+
+:root {
+  --alto-encabezado: 4rem;
+  color-scheme: light;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --alto-encabezado: 5.5rem;
+  }
+}
+
+html {
+  scroll-padding-top: calc(var(--alto-encabezado) + 1rem);
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  letter-spacing: 0.025em;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@layer components {
+  .antetitulo {
+    @apply text-xs uppercase tracking-[0.1em];
+  }
+
+  .titulo {
+    @apply text-2xl leading-8 text-balance lg:text-[2rem] lg:leading-10;
+  }
+
+  .enlace {
+    @apply cursor-pointer border-b border-current pb-0.5 transition-opacity hover:opacity-60;
+  }
+
+  .boton {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full border border-tinta px-8 text-center transition-colors;
+    @apply hover:bg-tinta hover:text-white disabled:cursor-not-allowed disabled:border-linea disabled:bg-papel disabled:text-gris;
+  }
+
+  .boton-lleno {
+    @apply bg-tinta text-white hover:bg-white hover:text-tinta;
+  }
+
+  .contenedor {
+    @apply mx-auto w-full max-w-[1400px] px-5 lg:px-14;
+  }
+
+  /* El encabezado es blanco, salvo arriba de todo en el inicio. */
+  .encabezado {
+    @apply fixed inset-x-0 top-0 z-20 border-b border-linea bg-white text-tinta transition-colors duration-300;
+    height: var(--alto-encabezado);
+  }
+
+  .encabezado[data-portada]:not([data-bajado]) {
+    @apply border-transparent bg-transparent text-white;
+  }
+
+  .encabezado:not([data-portada]) ~ main {
+    padding-top: var(--alto-encabezado);
+  }
+
+  /* Paneles que entran desde un costado o desde arriba. */
+  .panel {
+    @apply fixed m-0 max-h-none max-w-none bg-white text-tinta;
+    transition:
+      translate 0.35s ease,
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+
+  .panel::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition:
+      background 0.35s,
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+
+  .panel[open]::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+
+  .panel-izquierda {
+    @apply left-0 right-auto h-dvh w-full translate-x-[-100%] sm:w-[31rem];
+  }
+
+  .panel-derecha {
+    @apply left-auto right-0 h-dvh w-full translate-x-[100%] sm:w-[31rem];
+  }
+
+  .panel-arriba {
+    @apply inset-x-0 top-0 w-full translate-y-[-100%];
+  }
+
+  .panel[open] {
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .panel[open]::backdrop {
+      background: rgb(0 0 0 / 0);
+    }
+
+    .panel-izquierda[open] {
+      translate: -100% 0;
+    }
+
+    .panel-derecha[open] {
+      translate: 100% 0;
+    }
+
+    .panel-arriba[open] {
+      translate: 0 -100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
