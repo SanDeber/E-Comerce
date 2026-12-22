@@ -20,6 +20,7 @@ import org.hibernate.validator.constraints.UniqueElements;
  * @param imagenes referencias que devuelve la subida de imágenes; la primera es la principal
  * @param talles si el producto tiene talles, cada uno con su stock
  * @param stock solo si el producto no tiene talles
+ * @param destacado si aparece primero en el inicio de la tienda; si no se manda, es false
  * @param variantes ids de los productos que son el mismo artículo en otro color
  */
 public record ProductoRequest(
@@ -47,12 +48,14 @@ public record ProductoRequest(
                 List<@NotNull(message = "El talle no es válido") @Valid TalleRequest> talles,
         @PositiveOrZero(message = "El stock no puede ser negativo") Integer stock,
         @PositiveOrZero(message = "El stock mínimo no puede ser negativo") Integer stockMinimo,
+        Boolean destacado,
         @Size(max = 50, message = "Puede tener hasta 50 variantes")
                 @UniqueElements(message = "Hay variantes repetidas")
                 List<@NotNull(message = "La variante no es válida") Long> variantes) {
 
-    /** Las listas opcionales nunca son null. */
+    /** Lo opcional que no se manda toma su valor por defecto, así nunca es null. */
     public ProductoRequest {
+        destacado = destacado != null && destacado;
         talles = talles == null ? List.of() : talles;
         variantes = variantes == null ? List.of() : variantes;
     }

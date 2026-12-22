@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.hibernate.annotations.ColumnDefault;
 
 /** Un producto en un color. Los otros colores son productos aparte, unidos por el grupo. */
 @Entity
@@ -50,6 +51,11 @@ public class Producto extends EntidadBase {
 
     /** Opcional. Por debajo de este número el producto cuenta como "poco stock". */
     private Integer stockMinimo;
+
+    /** Los destacados aparecen primero en el inicio de la tienda. */
+    @Column(nullable = false)
+    @ColumnDefault("false")
+    private boolean destacado;
 
     /** Referencias a las imágenes, en el orden en que se muestran. */
     @ElementCollection
@@ -155,6 +161,14 @@ public class Producto extends EntidadBase {
 
     public void setStockMinimo(Integer stockMinimo) {
         this.stockMinimo = stockMinimo;
+    }
+
+    public boolean isDestacado() {
+        return destacado;
+    }
+
+    public void setDestacado(boolean destacado) {
+        this.destacado = destacado;
     }
 
     public List<String> getImagenes() {

@@ -11,8 +11,8 @@ const IMAGENES = ["remeras", "camisas", "buzos", "abrigos", "pantalones", "polle
 export default async function Inicio() {
   const [categorias, mujer, hombre] = await Promise.all([
     listarCategorias(),
-    destacados({ sexo: "MUJER" }),
-    destacados({ sexo: "HOMBRE" }),
+    destacados("MUJER"),
+    destacados("HOMBRE"),
   ]);
 
   return (

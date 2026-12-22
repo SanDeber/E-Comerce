@@ -39,6 +39,8 @@ export interface Producto {
   /** Total, sumando todos los talles. */
   stock: number;
   stockMinimo: number | null;
+  /** Lo elige el administrador para mostrarlo en el inicio. */
+  destacado: boolean;
   /** Los otros colores del mismo artículo. */
   variantes: { id: number; nombre: string; color: string; stock: number }[];
 }

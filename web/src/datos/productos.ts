@@ -29,6 +29,8 @@ interface Articulo {
   talles?: string[];
   /** Por color: el stock de cada talle, o el total si no tiene talles. */
   colores: Record<string, Stock>;
+  /** El color que se destaca en el inicio, si alguno. */
+  destacado?: string;
 }
 
 const LETRAS = ["S", "M", "L", "XL"];
@@ -56,6 +58,7 @@ const ARTICULOS: Articulo[] = [
     categoria: "Vestidos",
     talles: LETRAS,
     colores: { Bordó: [3, 4, 2, 0], Negro: [1, 6, 3, 2] },
+    destacado: "Negro",
   },
   {
     imagen: "campera-inflable",
@@ -88,6 +91,7 @@ const ARTICULOS: Articulo[] = [
     sexo: "MUJER",
     categoria: "Accesorios",
     colores: { Suela: 6, Negro: 0 },
+    destacado: "Suela",
   },
   {
     imagen: "sweater",
@@ -99,6 +103,7 @@ const ARTICULOS: Articulo[] = [
     categoria: "Buzos y sweaters",
     talles: LETRAS,
     colores: { Gris: [2, 6, 4, 2], Camel: [3, 3, 2, 0] },
+    destacado: "Camel",
   },
   {
     imagen: "pollera-plisada",
@@ -109,6 +114,7 @@ const ARTICULOS: Articulo[] = [
     categoria: "Polleras",
     talles: LETRAS,
     colores: { Bordó: [2, 3, 3, 1], "Verde oliva": [1, 2, 0, 0] },
+    destacado: "Bordó",
   },
   {
     imagen: "jean-recto",
@@ -119,6 +125,7 @@ const ARTICULOS: Articulo[] = [
     categoria: "Pantalones",
     talles: NUMEROS,
     colores: { Azul: [4, 6, 5, 3], Negro: [2, 4, 1, 0] },
+    destacado: "Azul",
   },
   {
     imagen: "remera-lisa",
@@ -149,6 +156,7 @@ const ARTICULOS: Articulo[] = [
     categoria: "Pantalones",
     talles: NUMEROS,
     colores: { Negro: [3, 5, 4, 2], Arena: [2, 2, 1, 0] },
+    destacado: "Arena",
   },
   {
     imagen: "remera-rayada",
@@ -169,6 +177,7 @@ const ARTICULOS: Articulo[] = [
     categoria: "Camisas",
     talles: LETRAS,
     colores: { Arena: [2, 5, 3, 2] },
+    destacado: "Arena",
   },
   {
     imagen: "pollera-evase",
@@ -227,6 +236,7 @@ export const PRODUCTOS: Producto[] = ARTICULOS.flatMap((articulo, i) => {
       articulo.talles?.map((talle, t) => ({ talle, stock: (stock as number[])[t] })) ?? [],
     stock: total(stock),
     stockMinimo: 3,
+    destacado: articulo.destacado === color,
     variantes: colores
       .map(([otro, s], p) => ({ id: id(p), nombre: articulo.nombre, color: otro, stock: total(s) }))
       .filter((variante) => variante.color !== color),

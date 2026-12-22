@@ -38,12 +38,33 @@ export async function listarProductos(filtros: Filtros = {}): Promise<Pagina<Pro
   };
 }
 
-/** Unos pocos productos para mostrar en una fila, sin repetir el mismo artículo en otro color. */
-export async function destacados(filtros: Filtros, cantidad = 4): Promise<Producto[]> {
-  const { contenido } = await listarProductos({ ...filtros, tamanio: 100 });
+/**
+ * Los del inicio: primero los que el administrador marcó como destacados. Si no llegan a
+ * completar la fila, sigue con los más nuevos.
+ */
+export async function destacados(sexo: Filtros["sexo"], cantidad = 4): Promise<Producto[]> {
+  const { contenido } = await listarProductos({ sexo, tamanio: 100 });
+  const ordenados = contenido.toSorted((a, b) => Number(b.destacado) - Number(a.destacado));
+  return elegir(ordenados, cantidad);
+}
+
+/** Productos parecidos: primero los de la misma categoría y después los del mismo público. */
+export async function relacionados(producto: Producto, cantidad = 4): Promise<Producto[]> {
+  const sexo = producto.sexo === "UNISEX" ? undefined : producto.sexo;
+  const [categoria, publico] = await Promise.all([
+    listarProductos({ categoria: producto.categoria.id, tamanio: 100 }),
+    listarProductos({ sexo, tamanio: 100 }),
+  ]);
+  const propios = [producto.id, ...producto.variantes.map((v) => v.id)];
+  const otros = [...categoria.contenido, ...publico.contenido].filter((p) => !propios.includes(p.id));
+  return elegir(otros, cantidad);
+}
+
+/** Los primeros con stock, sin repetir el mismo artículo en otro color. */
+function elegir(productos: Producto[], cantidad: number): Producto[] {
   const elegidos: Producto[] = [];
-  for (const producto of contenido) {
-    const repetido = elegidos.some((e) => e.variantes.some((v) => v.id === producto.id));
+  for (const producto of productos) {
+    const repetido = elegidos.some((e) => e.id === producto.id || e.variantes.some((v) => v.id === producto.id));
     if (!repetido && producto.stock > 0) elegidos.push(producto);
     if (elegidos.length === cantidad) break;
   }

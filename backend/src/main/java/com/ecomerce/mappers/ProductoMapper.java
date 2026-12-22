@@ -45,6 +45,7 @@ public class ProductoMapper implements MapperBase<ProductoRequest, Producto, Pro
         producto.setSexo(request.sexo());
         producto.setStock(request.stock());
         producto.setStockMinimo(request.stockMinimo());
+        producto.setDestacado(request.destacado());
         producto.definirImagenes(request.imagenes());
 
         Map<String, Integer> stockPorTalle = new LinkedHashMap<>();
@@ -72,6 +73,7 @@ public class ProductoMapper implements MapperBase<ProductoRequest, Producto, Pro
                         .toList(),
                 producto.getStockTotal(),
                 producto.getStockMinimo(),
+                producto.isDestacado(),
                 variantes(producto),
                 producto.getFechaCreacion(),
                 producto.getFechaModificacion());

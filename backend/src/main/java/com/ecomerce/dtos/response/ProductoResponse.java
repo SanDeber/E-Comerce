@@ -18,6 +18,7 @@ public record ProductoResponse(
         List<TalleResponse> talles,
         int stock,
         Integer stockMinimo,
+        boolean destacado,
         List<VarianteResponse> variantes,
         Instant fechaCreacion,
         Instant fechaModificacion) {}

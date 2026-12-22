@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { CompraProducto } from "@/componentes/CompraProducto";
 import { GrillaProductos } from "@/componentes/GrillaProductos";
 import { Desplegable, Preguntas } from "@/componentes/Preguntas";
-import { destacados, listarProductos, obtenerProducto } from "@/servicios/catalogo";
+import { listarProductos, obtenerProducto, relacionados } from "@/servicios/catalogo";
 import type { Producto } from "@/tipos/api";
 import { precio, tono } from "@/utilidades/formato";
 
@@ -38,13 +38,7 @@ async function Detalle({ params }: { params: Propiedades["params"] }) {
   const producto = await obtenerProducto(Number((await params).id));
   if (!producto) notFound();
 
-  // Primero los de la misma categoría; si no alcanzan, se completa con el resto.
-  const propios = [producto.id, ...producto.variantes.map((v) => v.id)];
-  const cercanos = await destacados({ categoria: producto.categoria.id }, 5);
-  const otros = await destacados({ sexo: producto.sexo === "UNISEX" ? undefined : producto.sexo }, 10);
-  const relacionados = [...new Map([...cercanos, ...otros].map((p) => [p.id, p])).values()]
-    .filter((p) => !propios.includes(p.id))
-    .slice(0, 4);
+  const parecidos = await relacionados(producto);
 
   return (
     <>
@@ -71,10 +65,10 @@ async function Detalle({ params }: { params: Propiedades["params"] }) {
         </div>
       </article>
 
-      {relacionados.length > 0 && (
+      {parecidos.length > 0 && (
         <section className="contenedor pt-16 lg:pt-24">
           <h2 className="titulo mb-10 text-center">También te puede interesar</h2>
-          <GrillaProductos productos={relacionados} />
+          <GrillaProductos productos={parecidos} />
         </section>
       )}
       <Preguntas />

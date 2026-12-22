@@ -159,6 +159,19 @@ class ProductoTest {
     }
 
     @Test
+    void elAdministradorEligeLosDestacados() throws Exception {
+        long id = crear("Negro", "\"stock\":1");
+        leer(id).andExpect(jsonPath("$.datos.destacado").value(false));
+
+        admin(put(RUTA + "/" + id), producto("Negro", "\"stock\":1,\"destacado\":true"))
+                .andExpect(status().isOk());
+        leer(id).andExpect(jsonPath("$.datos.destacado").value(true));
+
+        long otro = crear("Rojo", "\"stock\":1,\"destacado\":true");
+        leer(otro).andExpect(jsonPath("$.datos.destacado").value(true));
+    }
+
+    @Test
     void lasVariantesSeVenDesdeTodosLosColores() throws Exception {
         long negra = crear("Negro", "\"stock\":1");
         long blanca = crear("Blanco", "\"stock\":0,\"variantes\":[" + negra + "]");

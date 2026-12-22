@@ -94,12 +94,14 @@ Ejemplo de producto:
   "imagenes": ["referencia-que-devolvió-la-subida.png"],
   "talles": [{ "talle": "M", "stock": 3 }, { "talle": "L", "stock": 0 }],
   "stockMinimo": 2,
+  "destacado": true,
   "variantes": [7]
 }
 ```
 
 - `sexo`: `HOMBRE`, `MUJER` o `UNISEX`.
 - `categoriaId`: obligatorio. La categoría se crea antes.
+- `destacado`: opcional. Los destacados aparecen primero en el inicio de la tienda.
 - Sin talles (una gorra, por ejemplo) se manda `stock` en lugar de `talles`.
 - Cada color es un producto. `variantes` lleva los ids de los otros colores; al crear alcanza
   con uno solo para entrar al grupo entero.
