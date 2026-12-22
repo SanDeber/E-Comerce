@@ -1,6 +1,9 @@
 # Secretos: nunca se suben
 .env
 
+# Imágenes de productos guardadas en la computadora
+/backend/imagenes/
+
 # Java / Maven
 target/
 
